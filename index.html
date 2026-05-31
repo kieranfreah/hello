@@ -1,11 +1,225 @@
-<html>
+<!DOCTYPE html>
+<html lang="fr">
 <head>
-<link rel="stylesheet" href="index.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recherche d'Entreprises LinkedIn</title>
+  <link rel="stylesheet" href="index.css">
 </head>
 <body>
-	<h1>People entered:</h1>
-	<h2 id="count-el">0</h2>
-	<script src="index.js"></script>
-	
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">in</div>
+        <span class="brand-name">Recherche Entreprises</span>
+      </div>
+      <div id="auth-bar"><!-- filled by JS --></div>
+    </div>
+  </header>
+
+  <!-- LOGIN SCREEN -->
+  <div id="screen-login" class="screen hidden">
+    <div class="login-card">
+      <div class="login-logo">in</div>
+      <h1>Recherche d'Entreprises LinkedIn</h1>
+      <p class="login-subtitle">
+        Trouvez des entreprises par secteur, taille, localisation et mots-clés
+        grâce à l'API LinkedIn.
+      </p>
+      <a href="/auth/linkedin" class="btn btn-primary btn-lg" id="btn-login">
+        <span class="li-icon">in</span>
+        Se connecter avec LinkedIn
+      </a>
+      <div id="config-notice" class="notice hidden">
+        <strong>Configuration requise</strong>
+        <p>Créez un fichier <code>.env</code> à la racine du projet :</p>
+        <pre>LINKEDIN_CLIENT_ID=your_client_id
+LINKEDIN_CLIENT_SECRET=your_client_secret</pre>
+        <p>
+          Obtenez vos identifiants sur
+          <a href="https://developer.linkedin.com/" target="_blank" rel="noopener">developer.linkedin.com</a>
+          et activez le <em>Marketing Developer Platform</em>.
+        </p>
+      </div>
+      <div id="error-notice" class="notice notice-error hidden">
+        <strong>Erreur d'authentification</strong>
+        <p id="error-notice-text"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP SCREEN -->
+  <div id="screen-app" class="screen hidden">
+    <div class="app-layout">
+
+      <!-- Sidebar: search filters -->
+      <aside class="sidebar">
+        <div class="sidebar-title">Filtres</div>
+        <form id="search-form" autocomplete="off">
+
+          <!-- Keywords -->
+          <div class="field">
+            <label class="field-label" for="f-keywords">Mots-clés</label>
+            <input type="text" id="f-keywords" class="input"
+              placeholder="SaaS, fintech, intelligence artificielle…">
+            <span class="field-hint">Nom d'entreprise, description, technologie…</span>
+          </div>
+
+          <!-- Industry -->
+          <div class="field">
+            <label class="field-label" for="f-industry">Secteur d'activité</label>
+            <select id="f-industry" class="input">
+              <option value="">Tous les secteurs</option>
+              <option value="informatique logiciels SaaS">Logiciels / SaaS</option>
+              <option value="internet technologie">Internet / Tech</option>
+              <option value="intelligence artificielle machine learning">Intelligence Artificielle</option>
+              <option value="cybersécurité sécurité informatique">Cybersécurité</option>
+              <option value="fintech finance technologie">Fintech</option>
+              <option value="services financiers banque">Services Financiers</option>
+              <option value="santé médical biotechnologie">Santé / Biotech</option>
+              <option value="e-commerce retail commerce">E-commerce / Retail</option>
+              <option value="immobilier real estate">Immobilier</option>
+              <option value="énergie renouvelable environnement">Énergie / Environnement</option>
+              <option value="conseil management consulting">Conseil / Consulting</option>
+              <option value="marketing communication publicité">Marketing / Com</option>
+              <option value="ressources humaines recrutement RH">RH / Recrutement</option>
+              <option value="éducation formation enseignement">Éducation / Formation</option>
+              <option value="industrie manufacturing production">Industrie / Manufacturing</option>
+              <option value="logistique transport supply chain">Logistique / Transport</option>
+              <option value="médias presse édition">Médias / Édition</option>
+              <option value="télécommunications telecom">Télécommunications</option>
+              <option value="agroalimentaire food agriculture">Agroalimentaire</option>
+              <option value="luxe mode fashion">Luxe / Mode</option>
+            </select>
+            <span class="field-hint">Ajouté automatiquement aux mots-clés</span>
+          </div>
+
+          <!-- Location -->
+          <div class="field">
+            <label class="field-label" for="f-location">Localisation</label>
+            <input type="text" id="f-location" class="input"
+              placeholder="France, Paris, Europe, USA…">
+          </div>
+
+          <!-- Size -->
+          <div class="field">
+            <label class="field-label">Taille de l'entreprise</label>
+            <div class="check-list" id="f-sizes">
+              <label class="check-item">
+                <input type="checkbox" value="A">
+                <span class="check-box"></span>
+                <span>1 – 10 employés</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" value="B">
+                <span class="check-box"></span>
+                <span>11 – 50 employés</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" value="C">
+                <span class="check-box"></span>
+                <span>51 – 200 employés</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" value="D">
+                <span class="check-box"></span>
+                <span>201 – 500 employés</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" value="E">
+                <span class="check-box"></span>
+                <span>501 – 1 000 employés</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" value="F">
+                <span class="check-box"></span>
+                <span>1 001 – 5 000 employés</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" value="G">
+                <span class="check-box"></span>
+                <span>5 001 – 10 000 employés</span>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" value="H">
+                <span class="check-box"></span>
+                <span>10 001+ employés</span>
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+              <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.099zm-5.242 1.656a5.5 5.5 0 1 1 0-11 5.5 5.5 0 0 1 0 11z"/>
+            </svg>
+            Rechercher
+          </button>
+
+          <button type="button" class="btn btn-ghost btn-block" id="btn-reset">
+            Réinitialiser les filtres
+          </button>
+
+        </form>
+      </aside>
+
+      <!-- Main content -->
+      <main class="content">
+
+        <!-- Results toolbar -->
+        <div id="results-toolbar" class="results-toolbar hidden">
+          <div class="results-meta">
+            <h2 id="results-title">Résultats</h2>
+            <span id="results-badge" class="badge"></span>
+          </div>
+          <div class="results-nav">
+            <button id="btn-prev" class="btn btn-ghost btn-sm" disabled>← Précédent</button>
+            <span id="page-info" class="page-info"></span>
+            <button id="btn-next" class="btn btn-ghost btn-sm" disabled>Suivant →</button>
+          </div>
+        </div>
+
+        <!-- Idle state -->
+        <div id="state-idle" class="state-view">
+          <div class="state-icon">🏢</div>
+          <p>Renseignez vos critères et lancez une recherche.</p>
+        </div>
+
+        <!-- Loading state -->
+        <div id="state-loading" class="state-view hidden">
+          <div class="spinner"></div>
+          <p>Recherche en cours…</p>
+        </div>
+
+        <!-- Error state -->
+        <div id="state-error" class="state-view hidden">
+          <div class="state-icon">⚠️</div>
+          <p id="state-error-text">Une erreur est survenue.</p>
+          <div id="state-error-hint" class="error-hint hidden">
+            <strong>Accès API requis</strong>
+            <p>
+              La recherche d'entreprises nécessite le
+              <em>Marketing Developer Platform</em> sur votre application LinkedIn.
+              Faites une demande d'accès sur
+              <a href="https://developer.linkedin.com/" target="_blank" rel="noopener">developer.linkedin.com</a>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Empty state -->
+        <div id="state-empty" class="state-view hidden">
+          <div class="state-icon">🔍</div>
+          <p>Aucune entreprise trouvée pour ces critères.</p>
+        </div>
+
+        <!-- Results grid -->
+        <div id="results-grid" class="results-grid hidden"></div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="index.js"></script>
 </body>
 </html>
